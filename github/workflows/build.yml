@@ -25,17 +25,7 @@ jobs:
         run: |
           echo "// root" > build.gradle.kts
           sed -i 's|id("com.android.application")$|id("com.android.application") version "8.5.2"|; s|id("org.jetbrains.kotlin.android")$|id("org.jetbrains.kotlin.android") version "1.9.24"|' app/build.gradle.kts
-          ls -la
           head -5 app/build.gradle.kts
-          ls app/src/main/res/layout
-
-      - name: Save sources to repo
-        run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add -A
-          git commit -m "Extract project" || echo "nothing to commit"
-          git push || echo "push skipped"
 
       - uses: actions/setup-java@v4
         with:
@@ -60,6 +50,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: أحدث نسخة (APK)
+          name: AL music APK
           files: MusicPlayer.apk
           make_latest: true
