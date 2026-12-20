@@ -25,13 +25,31 @@ jobs:
         run: |
           echo "// root" > build.gradle.kts
           sed -i 's|id("com.android.application")$|id("com.android.application") version "8.5.2"|; s|id("org.jetbrains.kotlin.android")$|id("org.jetbrains.kotlin.android") version "1.9.24"|' app/build.gradle.kts
-          ls -la
           head -5 app/build.gradle.kts
-          ls app/src/main/res/layout
 
-      - name: Save sources to repo
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build debug APK
         run: |
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add -A
-          git commit -m "Extract project" || echo "n
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk MusicPlayer.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusicPlayer-apk
+          path: MusicPlayer.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: AL music APK
+          files: MusicPlayer.apk
+          make_latest: true
